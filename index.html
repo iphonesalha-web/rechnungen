@@ -819,6 +819,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
       <label><span>E-Mail</span><input id="s_mail"></label>
       <label><span>USt-IdNr.</span><input id="s_ustid" class="num"></label>
       <label><span>Steuernummer</span><input id="s_stnr" class="num"></label>
+      <label><span>EORI-Nr. (für Zoll / Ausfuhr)</span><input id="s_eori" class="num" placeholder="DE…"></label>
     </div>
     <label style="margin-top:14px"><span>Logo ersetzen</span>
       <input type="file" id="s_logo" accept="image/png,image/jpeg,image/webp">
@@ -1057,7 +1058,7 @@ const norm=s=>String(s||"").toLowerCase().trim();
 const STD={set:{next:9959,nextGut:1277,nextEink:1,nextBeleg:1,kasseStart:0,kasseStartDatum:"",prefix:"",satz:19,oss:1,klein:0,kleinHinweis:0,
   firma:"SALHA AUTOTEILE",zusatz:"BMW-Specialist",str:"",ort:"",
   tel:"",fax:"",mob:"",mail:"",
-  ustid:"",stnr:"",logo:"",
+  ustid:"",stnr:"",eori:"DE605143433672590",logo:"",
   f1:"Diese Rechnung wurde maschinell erstellt und ist daher nicht unterschrieben !",
   f3:"! WIR HAFTEN NICHT FÜR BESCHÄDIGUNGEN AN DER WARE DURCH UNSACHGEMÄßEN EINBAU !",
   f4:"",
@@ -3602,6 +3603,7 @@ function renderListe(){
       ? `<div class="hint">${betrag(r.bruttoW!=null?r.bruttoW:r.brutto,r.waehrung)}</div>`:""}</td>
     <td class="r"><button class="btn quiet" data-p="${r.nr}" data-t="${istGut(r)?"g":"r"}" style="padding:4px 10px;font-size:13px">Drucken</button>
       ${istGut(r)?"":`<button class="btn quiet" data-o="${r.nr}" style="padding:4px 10px;font-size:13px">ODS</button>`}
+      ${(!istGut(r)&&istDrittland(r.land))?`<button class="btn quiet" data-zoll="${r.nr}" style="padding:4px 10px;font-size:13px;border-color:var(--lila);color:var(--lila)">Zoll</button>`:""}
       ${(!istGut(r)&&r.bezahlt===false)?`<button class="btn quiet" data-b="${r.nr}" style="padding:4px 10px;font-size:13px;border-color:var(--gruen);color:var(--gruen)">Bezahlt</button>`:""}
       ${(!istGut(r)&&darfBearbeiten(r))?`<button class="btn quiet" data-e="${r.nr}" style="padding:4px 10px;font-size:13px;border-color:var(--blau);color:var(--blau)">Ändern</button>`:""}
       ${(istGut(r)&&darfBearbeitenGut(r))?`<button class="btn quiet" data-eg="${r.nr}" style="padding:4px 10px;font-size:13px;border-color:var(--blau);color:var(--blau)">Ändern</button>`:""}
@@ -3615,6 +3617,7 @@ function renderListe(){
   $$("#tab button[data-e]").forEach(b=>b.onclick=()=>bearbeiten(+b.dataset.e));
   $$("#tab button[data-eg]").forEach(b=>b.onclick=()=>bearbeitenGutschrift(+b.dataset.eg));
   $$("#tab button[data-sg]").forEach(b=>b.onclick=()=>gutStornieren(+b.dataset.sg));
+  $$("#tab button[data-zoll]").forEach(b=>b.onclick=()=>zollDialog(+b.dataset.zoll));
   zeilenKaestchen().forEach(c=>c.onchange=auswahlAktualisieren);
   auswahlAktualisieren();
   $$("#tab button[data-d]").forEach(b=>b.onclick=()=>
@@ -3923,9 +3926,9 @@ $("#k_add").onclick=async()=>{
 
 /* ---------- Einstellungen ---------- */
 const SID={next:"s_next",nextGut:"s_nextgut",nextEink:"s_nexteink",kasseStart:"s_kassestart",kasseStartDatum:"s_kassestartdatum",prefix:"s_prefix",satz:"s_satz",firma:"s_firma",zusatz:"s_zusatz",str:"s_str",
-  ort:"s_ort",tel:"s_tel",fax:"s_fax",mob:"s_mob",mail:"s_mail",ustid:"s_ustid",stnr:"s_stnr",
+  ort:"s_ort",tel:"s_tel",fax:"s_fax",mob:"s_mob",mail:"s_mail",ustid:"s_ustid",stnr:"s_stnr",eori:"s_eori",
   oss:"s_oss",klein:"s_klein",kleinHinweis:"s_kleinhinweis",f1:"f1",f3:"f3",f4:"f4",f5:"f5"};
-function fillSet(){ Object.entries(SID).forEach(([k,id])=>{const el=$("#"+id);if(el)el.value=DB.set[k];});
+function fillSet(){ Object.entries(SID).forEach(([k,id])=>{const el=$("#"+id);if(el)el.value=(DB.set[k]==null?"":DB.set[k]);});
   updateNext(); }
 $("#saveSet").onclick=async()=>{
   Object.entries(SID).forEach(([k,id])=>{const el=$("#"+id);if(!el)return;
@@ -4172,6 +4175,116 @@ function gutschriftBogen(r){
         :"Dieser Betrag wird Ihnen erstattet. Diese Gutschrift wurde maschinell erstellt und ist daher nicht unterschrieben !"}</div>
       ${String(S.f4||"").split("\n").map(l=>`<div class="l4">${esc(l)}</div>`).join("")}
       ${r.storno?"":`<div class="l5">RÜCKZAHLUNG&nbsp; ${esc(r.zahlung)}</div>`}</div></div>`;
+}
+
+/* ==================== Zollrechnung (Commercial Invoice, EN) für Ausfuhr in Drittländer ==================== */
+const istDrittland=c=>!!c && c!=="DE" && !EU[c];
+const LAND_EN={DE:"Germany",AT:"Austria",CH:"Switzerland",NO:"Norway",GB:"United Kingdom",IS:"Iceland",US:"United States",
+  CA:"Canada",AU:"Australia",TR:"Turkey",LB:"Lebanon",AE:"United Arab Emirates",SA:"Saudi Arabia",RU:"Russia",
+  UA:"Ukraine",JP:"Japan",CN:"China",LI:"Liechtenstein",RS:"Serbia",BA:"Bosnia and Herzegovina",AL:"Albania",
+  MK:"North Macedonia",ME:"Montenegro",XK:"Kosovo",MD:"Moldova",BY:"Belarus",GE:"Georgia",AM:"Armenia",
+  AZ:"Azerbaijan",IL:"Israel",EG:"Egypt",MA:"Morocco",DZ:"Algeria",TN:"Tunisia",LY:"Libya",JO:"Jordan",
+  SY:"Syria",IQ:"Iraq",KW:"Kuwait",QA:"Qatar",BH:"Bahrain",OM:"Oman",IN:"India",KR:"South Korea",SG:"Singapore",
+  MY:"Malaysia",HK:"Hong Kong",TH:"Thailand",BR:"Brazil",MX:"Mexico",NZ:"New Zealand",ZA:"South Africa",
+  PK:"Pakistan",IR:"Iran",PS:"Palestine",AD:"Andorra",MC:"Monaco",SM:"San Marino"};
+const landEN=c=>LAND_EN[c]||landName(c);
+const zollKey=t=>norm(t).replace(/\s+/g," ");
+function zollDaten(r){
+  const kat=DB.set.zollKat||{};
+  const alt=r.zoll||{};
+  return {
+    pos:r.pos.map((p,i)=>{ const k=kat[zollKey(p.title)]||{};
+      const a=(alt.pos&&alt.pos[i])||{};
+      return {en:a.en!=null?a.en:(k.en||""), hs:a.hs!=null?a.hs:(k.hs||""), ursprung:a.ursprung||k.ursprung||"DE"}; }),
+    kg:alt.kg||"", inco:alt.inco||"DAP", grund:alt.grund||"Sale of goods (commercial)",
+    gebrauch:alt.gebrauch!=null?alt.gebrauch:true };
+}
+function zollBogen(r,z){
+  const S=DB.set, W=r.waehrung||"EUR";
+  const eori=S.eori||"DE605143433672590";
+  const adr=adressZeilen(r);
+  const lines=r.pos.map((p,i)=>{
+    const n=netto(p.brutto,r.satz), zp=z.pos[i]||{};
+    return `<tr><td class="m">${esc(i+1)}</td>
+      <td>${esc(zp.en||p.title)}${(z.gebrauch?" (used)":"")}${p.sku?`<br><span class="sku">Part no. ${esc(p.sku)}</span>`:""}</td>
+      <td class="m">${esc(zp.hs||"")}</td><td class="m">${esc(landEN(zp.ursprung||"DE"))}</td>
+      <td class="m">${esc(p.qty)}</td>
+      <td class="n">${betrag(r2(n/Math.max(1,p.qty)),W)}</td><td class="n">${betrag(n,W)}</td></tr>`;}).join("");
+  const versN=r.versand>0?netto(r.versand,r.satz):0;
+  const vers=versN>0?`<tr><td class="m">${r.pos.length+1}</td><td>Shipping / freight</td><td></td><td></td><td class="m">1</td>
+      <td class="n">${betrag(versN,W)}</td><td class="n">${betrag(versN,W)}</td></tr>`:"";
+  const wN=(r.nettoW!=null?r.nettoW:r.netto);
+  return `<div class="sheet"><div class="hr-top"></div>
+    <div class="head">
+      <div><div class="h-rech" style="font-size:21pt">COMMERCIAL INVOICE</div><img class="logo" src="${LOGO}" alt=""></div>
+      <div><div class="h-adr" style="text-align:right"><b>${esc(S.firma)}</b><br>${esc(S.zusatz||"")}<br>
+        ${esc(S.str)}<br>${esc(S.ort)}<br>Germany<br>Tel. ${esc(S.tel)}${S.mail?"<br>"+esc(S.mail):""}<br>
+        <b>EORI:</b> ${esc(eori)}<br>${S.ustid?"VAT ID: "+esc(S.ustid)+"<br>":""}${S.stnr?"Tax no.: "+esc(S.stnr):""}</div></div>
+    </div>
+    <div class="adrs">
+      <div><h4>Consignee / Ship to:</h4><div class="nm">${esc(adr[0]||"")}</div>
+        ${adr.slice(1).map(esc).join("<br>")}${r.tel?"<br>Tel. "+esc(r.tel):""}${r.ustid?"<br>VAT ID: "+esc(r.ustid):""}</div>
+      <div><h4>Shipment</h4>
+        Invoice no.: <b>${esc((r.prefix||"")+r.nr)}</b><br>Date: ${dDE(r.datum)}<br>
+        Reason for export: ${esc(z.grund)}<br>Incoterm: ${esc(z.inco)}<br>
+        Country of origin: ${esc(landEN(z.pos[0]&&z.pos[0].ursprung||"DE"))}<br>
+        Destination: ${esc(landEN(r.land))}<br>
+        ${z.kg?"Total gross weight: "+esc(z.kg)+" kg":""}</div>
+    </div>
+    <table class="pos" style="margin-top:6mm">
+      <colgroup><col style="width:8mm"><col><col style="width:26mm"><col style="width:22mm"><col style="width:13mm"><col style="width:25mm"><col style="width:25mm"></colgroup>
+      <thead><tr><th>#</th><th style="text-align:left">Description of goods</th><th>HS code</th><th>Origin</th>
+        <th>Qty</th><th class="n">Unit value</th><th class="n">Total value</th></tr></thead>
+      <tbody>${lines}${vers}</tbody></table>
+    <p style="text-align:right;margin-top:4mm;font-size:11pt"><b>Total value (${esc(W)}): ${betrag(r.pos.reduce((a,p)=>a+netto(p.brutto,r.satz),0)+versN,W)}</b></p>
+    <p style="font-size:8.5pt;margin-top:8mm">I declare that the information on this invoice is true and correct and that the goods are
+      of ${esc(landEN(z.pos[0]&&z.pos[0].ursprung||"DE"))} origin / were exported from the European Union.
+      The goods are exempt from German VAT as an export supply (§ 4 No. 1a, § 6 UStG).</p>
+    <p style="font-size:8.5pt;margin-top:12mm">Date / Place: ${dDE(r.datum)}, ${esc((S.ort||"").replace(/^\d+\s*/,""))}
+      &nbsp;&nbsp;&nbsp; Signature: ______________________ &nbsp; ${esc(S.firma)}</p></div>`;
+}
+function zollDialog(nr){
+  const r=DB.rechnungen.find(x=>x.nr===nr&&!istGut(x)); if(!r) return;
+  const z=zollDaten(r);
+  const o=document.createElement("div");
+  o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;overflow:auto;padding:20px";
+  o.innerHTML=`<div style="background:#fff;max-width:760px;margin:0 auto;padding:22px;border-radius:6px">
+    <h3 style="margin:0 0 4px">Zollrechnung — Rechnung ${esc((r.prefix||"")+r.nr)} · ${esc(r.name)} · ${esc(landName(r.land))}</h3>
+    <div class="hint" style="margin-bottom:12px">Beschreibung auf Englisch und HS-Code (Zolltarifnummer) je Position. Wird für die nächste Rechnung gemerkt.</div>
+    ${r.pos.map((p,i)=>`<div style="border-top:1px solid #ddd;padding:10px 0">
+      <div style="font-weight:600;margin-bottom:6px">${esc(p.qty)} × ${esc(p.title)}</div>
+      <div class="grid g2">
+        <label><span>Description (EN)</span><input data-z="en" data-i="${i}" value="${esc(z.pos[i].en)}" placeholder="e.g. Used BMW engine control unit"></label>
+        <label><span>HS-Code</span><input data-z="hs" data-i="${i}" value="${esc(z.pos[i].hs)}" placeholder="z. B. 8708 99 97"></label>
+      </div></div>`).join("")}
+    <div class="grid g2" style="border-top:1px solid #ddd;padding-top:12px">
+      <label><span>Gesamtgewicht (kg)</span><input id="z_kg" value="${esc(z.kg)}"></label>
+      <label><span>Incoterm</span><select id="z_inco"><option ${z.inco==="DAP"?"selected":""}>DAP</option>
+        <option ${z.inco==="DDP"?"selected":""}>DDP</option><option ${z.inco==="EXW"?"selected":""}>EXW</option></select></label>
+      <label><span>Grund der Ausfuhr</span><input id="z_grund" value="${esc(z.grund)}"></label>
+      <label><span>Ware gebraucht?</span><select id="z_geb"><option value="1" ${z.gebrauch?"selected":""}>Ja (used)</option>
+        <option value="0" ${!z.gebrauch?"selected":""}>Nein (new)</option></select></label>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="z_ok">Speichern &amp; drucken</button>
+      <button class="btn quiet" id="z_x">Abbrechen</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector("#z_x").onclick=()=>o.remove();
+  o.querySelector("#z_ok").onclick=async()=>{
+    const pos=r.pos.map((p,i)=>({
+      en:o.querySelector(`[data-z=en][data-i="${i}"]`).value.trim(),
+      hs:o.querySelector(`[data-z=hs][data-i="${i}"]`).value.trim(),
+      ursprung:"DE"}));
+    const zz={pos,kg:o.querySelector("#z_kg").value.trim(),inco:o.querySelector("#z_inco").value,
+      grund:o.querySelector("#z_grund").value.trim()||"Sale of goods (commercial)",gebrauch:o.querySelector("#z_geb").value==="1"};
+    r.zoll=zz;
+    DB.set.zollKat=DB.set.zollKat||{};
+    r.pos.forEach((p,i)=>{ if(pos[i].en||pos[i].hs) DB.set.zollKat[zollKey(p.title)]={en:pos[i].en,hs:pos[i].hs}; });
+    try{ await Store.saveSet(); }catch(e){}
+    o.remove();
+    const full=Object.assign({},zollDaten(r));
+    $("#out").innerHTML=zollBogen(r,full);
+    mitDruckTitel("Zollrechnung "+(r.prefix||"")+r.nr+" "+(r.name||""),()=>setTimeout(()=>window.print(),150));
+  };
 }
 
 function druck(auswahl){
