@@ -4253,7 +4253,18 @@ const HS_REGELN=[
   [/bremssattel|brake|bremsscheibe/i,"8708 30 10"],
   [/lenkrad|steering wheel/i,"8708 94 20"],
   [/sitz\b|seat\b|sitze/i,"9401 20 00"],
-  [/spiegel|mirror/i,"8708 29 90"]
+  [/spiegel|mirror/i,"8708 29 90"],
+  [/differential|hinterachse|achse\b|axle/i,"8708 50"],
+  [/flansch|flanche|flange|antriebswelle|kardanwelle|gelenkwelle|drive ?shaft|propeller shaft|achswelle/i,"8708 99"],
+  [/lenkgetriebe|lenkung|steering (rack|gear|column)|lenks(ä|a)ule/i,"8708 94"],
+  [/federbein|sto(ß|ss)d(ä|a)mpfer|shock|strut|querlenker|control arm|achstr(ä|a)ger|subframe/i,"8708 80"],
+  [/kupplung|clutch/i,"8708 93"],
+  [/auspuff|kat(alysator)?\b|exhaust|muffler|schalld(ä|a)mpfer/i,"8708 92"],
+  [/k(ü|u)hler|radiator|ladeluftk(ü|u)hler/i,"8708 91"],
+  [/felge|alloy wheel|wheel rim|r(ä|a)der\b/i,"8708 70"],
+  [/motor\b|engine|zylinderkopf|cylinder head/i,"8407 34"],
+  [/turbo(lader)?|turbocharger/i,"8414 80"],
+  [/steuerger(ä|a)t|ecu|control unit|dme\b|ddE\b/i,"8537 10"]
 ];
 function hsRegel(titel){ const m=HS_REGELN.find(x=>x[0].test(titel||"")); return m?m[1]:""; }
 const GEFAHR_MUSTER=/airbag|gurtstraffer|pyro|treibsatz|batterie|akku/i;
