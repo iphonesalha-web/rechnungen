@@ -4243,6 +4243,73 @@ function zollBogen(r,z){
     <p style="font-size:8.5pt;margin-top:12mm">Date / Place: ${dDE(r.datum)}, ${esc((S.ort||"").replace(/^\d+\s*/,""))}
       &nbsp;&nbsp;&nbsp; Signature: ______________________ &nbsp; ${esc(S.firma)}</p></div>`;
 }
+/* ---------- Zoll: automatische Vorschläge (englische Beschreibung + HS-Code) ---------- */
+const HS_REGELN=[
+  [/armaturenbrett|dashboard|instrument panel|cockpit/i,"8708 29 90"],
+  [/sto(ß|ss)stange|bumper/i,"8708 10 90"],
+  [/t(ü|u)r\b|door|motorhaube|bonnet|hood|kotfl(ü|u)gel|fender|heckklappe|tailgate|kofferraumdeckel/i,"8708 29 90"],
+  [/scheinwerfer|headlight|headlamp|r(ü|u)ckleuchte|tail ?light|nebelscheinwerfer|fog ?light/i,"8512 20 00"],
+  [/getriebe|gearbox|transmission/i,"8708 40 20"],
+  [/bremssattel|brake|bremsscheibe/i,"8708 30 10"],
+  [/lenkrad|steering wheel/i,"8708 94 20"],
+  [/sitz\b|seat\b|sitze/i,"9401 20 00"],
+  [/spiegel|mirror/i,"8708 29 90"]
+];
+function hsRegel(titel){ const m=HS_REGELN.find(x=>x[0].test(titel||"")); return m?m[1]:""; }
+const GEFAHR_MUSTER=/airbag|gurtstraffer|pyro|treibsatz|batterie|akku/i;
+async function kiText(prompt){
+  const key=kiKey(); if(!key) throw new Error("kein Schlüssel");
+  if(kiAnbieter()==="gemini"){
+    const mdl=kiModel();
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(mdl)+":generateContent",
+      {method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},
+       body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],
+         generationConfig:Object.assign({responseMimeType:"application/json",temperature:0},
+           mdl==="gemini-3.8-flash"?{thinkingConfig:{thinkingLevel:"low"}}:{})})});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error((j.error&&j.error.message)||("HTTP "+res.status));
+    const c=(j.candidates||[])[0];
+    return (c&&c.content&&(c.content.parts||[]).map(x=>x.text||"").join(""))||"";
+  }
+  const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",
+    headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:kiModel(),max_tokens:1500,messages:[{role:"user",content:prompt}]})});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error((j.error&&j.error.message)||("HTTP "+res.status));
+  return ((j.content||[]).map(x=>x.text||"").join(""));
+}
+async function zollVorschlag(r,idx,o){
+  const st=o.querySelector("#z_status");
+  const setze=(i,en,hs)=>{
+    const ie=o.querySelector(`[data-z=en][data-i="${i}"]`), ih=o.querySelector(`[data-z=hs][data-i="${i}"]`);
+    if(en&&!ie.value.trim()){ ie.value=en; ie.style.background="#FFF8D6"; }
+    if(hs&&!ih.value.trim()){ ih.value=hs; ih.style.background="#FFF8D6"; }
+  };
+  idx.forEach(i=>{ const h=hsRegel(r.pos[i].title); if(h) setze(i,"",h); });     // Offline-Vorschlag
+  if(!kiKey()){ st.innerHTML="Vorschlag aus Regeln (ohne KI). Für automatische englische Beschreibungen den KI-Schlüssel unter <b>Einstellungen</b> eintragen."; return; }
+  st.textContent="🤖 KI erstellt Vorschläge …";
+  const liste=idx.map(i=>({nr:i,titel:r.pos[i].title,teilenummer:r.pos[i].sku||""}));
+  const prompt="Du bist Zollexperte für gebrauchte Kfz-Teile (BMW) im Export aus Deutschland. "+
+    "Für jede Position erstelle: en = kurze englische Warenbeschreibung für die Zollrechnung (beginne mit 'Used', nenne Modell/Baureihe aus dem Titel und die Art des Teils, keine Marketingwörter); "+
+    "hs = 8-stelliger EU-Zolltarifcode (KN) im Format '8708 29 90', der zu dem Teil passt; sicher = true wenn du dir beim Code sicher bist, sonst false; "+
+    "gefahr = true wenn das Teil Gefahrgut sein könnte (Airbag mit Gasgenerator, Gurtstraffer, Batterie). "+
+    "Antworte NUR mit einem JSON-Array mit Objekten {nr,en,hs,sicher,gefahr} in derselben Reihenfolge. Positionen: "+JSON.stringify(liste);
+  try{
+    const txt=await kiText(prompt);
+    let a=JSON.parse(txt.replace(/^\s*```(?:json)?/i,"").replace(/```\s*$/,""));
+    if(!Array.isArray(a)) a=a.positionen||a.items||[];
+    let unsicher=0, gefahr=0;
+    a.forEach(x=>{ const i=Number(x.nr); if(!(i>=0&&i<r.pos.length)) return;
+      setze(i,String(x.en||"").trim(),String(x.hs||"").trim());
+      if(x.sicher===false) unsicher++; if(x.gefahr===true) gefahr++; });
+    st.innerHTML="🤖 Vorschläge eingetragen (gelb markiert) — <b>bitte prüfen</b>, besonders den HS-Code."+
+      (unsicher?" <span style='color:#B3261E'>"+unsicher+" Code(s) unsicher.</span>":"")+
+      (gefahr?" <span style='color:#B3261E'>⚠ Mögliches Gefahrgut — vor Versand beim Transporteur klären.</span>":"");
+  }catch(e){
+    st.innerHTML="KI-Vorschlag nicht möglich ("+esc(e.message||e)+"). Felder bitte von Hand ausfüllen.";
+  }
+}
 function zollDialog(nr){
   const r=DB.rechnungen.find(x=>x.nr===nr&&!istGut(x)); if(!r) return;
   const z=zollDaten(r);
@@ -4250,7 +4317,8 @@ function zollDialog(nr){
   o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;overflow:auto;padding:20px";
   o.innerHTML=`<div style="background:#fff;max-width:760px;margin:0 auto;padding:22px;border-radius:6px">
     <h3 style="margin:0 0 4px">Zollrechnung — Rechnung ${esc((r.prefix||"")+r.nr)} · ${esc(r.name)} · ${esc(landName(r.land))}</h3>
-    <div class="hint" style="margin-bottom:12px">Beschreibung auf Englisch und HS-Code (Zolltarifnummer) je Position. Wird für die nächste Rechnung gemerkt.</div>
+    <div class="hint" style="margin-bottom:6px">Beschreibung auf Englisch und HS-Code (Zolltarifnummer) je Position. Wird für die nächste Rechnung gemerkt.</div>
+    <div id="z_status" class="hint" style="margin-bottom:10px;min-height:18px"></div>
     ${r.pos.map((p,i)=>`<div style="border-top:1px solid #ddd;padding:10px 0">
       <div style="font-weight:600;margin-bottom:6px">${esc(p.qty)} × ${esc(p.title)}</div>
       <div class="grid g2">
@@ -4268,6 +4336,11 @@ function zollDialog(nr){
     <div class="row" style="margin-top:16px"><button class="btn" id="z_ok">Speichern &amp; drucken</button>
       <button class="btn quiet" id="z_x">Abbrechen</button></div></div>`;
   document.body.appendChild(o);
+  o.querySelectorAll("input[data-z]").forEach(i=>i.addEventListener("input",()=>{ i.style.background=""; }));
+  const fehlt=r.pos.map((p,i)=>i).filter(i=>!z.pos[i].en||!z.pos[i].hs);
+  r.pos.forEach((p,i)=>{ if(GEFAHR_MUSTER.test(p.title)){
+    const st=o.querySelector("#z_status"); st.innerHTML+="<span style='color:#B3261E'>⚠ „"+esc(p.title)+"“: Airbag/Pyrotechnik kann Gefahrgut sein — im Titel/Beschreibung genau angeben, was es ist. </span>"; } });
+  if(fehlt.length) zollVorschlag(r,fehlt,o);
   o.querySelector("#z_x").onclick=()=>o.remove();
   o.querySelector("#z_ok").onclick=async()=>{
     const pos=r.pos.map((p,i)=>({
