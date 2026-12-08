@@ -1570,10 +1570,10 @@ function splitUI(){
 $("#n_split").addEventListener("change",splitUI);
 
 
-/* ---- Rechnung bearbeiten — nur am Tag der Ausstellung ---- */
+/* ---- Rechnung bearbeiten — jederzeit möglich (mit Warnhinweis bei älteren Rechnungen) ---- */
 let EDIT_NR=null;
 function tagVon(iso){ return String(iso||"").slice(0,10); }
-const BEARBEITEN_TAGE=7;
+const BEARBEITEN_TAGE=36500; // praktisch unbegrenzt (vorher 7 Tage)
 function tageSeit(iso){
   const a=new Date(tagVon(iso)+"T00:00:00"), b=new Date(heute()+"T00:00:00");
   return Math.round((b-a)/86400000);
@@ -1840,7 +1840,7 @@ function gutSumme(){
   return {pos,netto:n,ust:mw,brutto,satz};
 }
 
-/* ---- Gutschrift bearbeiten — nur am Tag der Ausstellung ---- */
+/* ---- Gutschrift bearbeiten — jederzeit möglich ---- */
 let EDIT_GUT_NR=null;
 function darfBearbeitenGut(r){
   if(!istGut(r)||r.storno||gutStorniert(r.nr)) return false;
