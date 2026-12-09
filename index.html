@@ -257,6 +257,11 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
   <p class="sub">Verkauf erfassen, Zahlungsart wählen, Rechnung drucken.
     <span class="ar">أدخل البيع، اختر طريقة الدفع، واطبع الفاتورة.</span></p>
 
+  <div class="card" id="ebayCard" style="display:none"><h3>eBay-Bestellungen <span id="ebayCnt" class="muted"></span>
+    <button class="btn quiet" id="ebayRefresh" style="margin-left:12px;padding:4px 12px;font-size:13px">Aktualisieren</button></h3>
+    <div id="ebayListe"></div>
+  </div>
+
   <div class="card"><h3>Zahlungsart</h3>
     <div class="pay" id="payPick"></div>
   </div>
@@ -1598,6 +1603,7 @@ function editUI(){
 $("#editAbbruch").onclick=()=>{ EDIT_NR=null; formLeeren(); editUI(); toast("Bearbeitung abgebrochen"); };
 
 function formLeeren(){
+  EBAY_DRAFT=null;
   ["n_name","n_firma","n_ref","n_fin","n_bj","n_str","n_plz","n_ort","n_tel","n_ustid","n_paste","n_hinweis"]
     .forEach(i=>{ if($("#"+i)) $("#"+i).value=""; });
   $("#n_versand").value="0,00"; $("#nPos tbody").innerHTML=""; posRow();
@@ -1725,10 +1731,12 @@ $("#nSave").onclick=async()=>{
         pos:g.pos, versand:g.versand, satz:st.satz, art:st.art, kurz:st.kurz, hinweis:st.hinweis,
         netto:r2(gNett*kurs), ust:r2(gMw*kurs), brutto:r2(r2(gNett+gMw)*kurs),
         erstellt:new Date().toISOString()};
+      if(EBAY_DRAFT) rec.ebayOrder=EBAY_DRAFT;
       await Store.addRechnung(rec);
       erstellt.push(rec);
     }
     const rec=erstellt[erstellt.length-1];
+    if(EBAY_DRAFT){ const _d=EBAY_DRAFT; EBAY_DRAFT=null; ebayMarkieren(_d,"erledigt",rec.nr); }
     ["n_name","n_firma","n_ref","n_fin","n_bj","n_str","n_plz","n_ort","n_tel","n_ustid","n_paste"].forEach(i=>$("#"+i).value="");
     $("#n_versand").value="0,00"; $("#nPos tbody").innerHTML=""; posRow();
     taxZurueck();
@@ -1743,6 +1751,80 @@ $("#nSave").onclick=async()=>{
   $("#nSave").disabled=false;
 };
 
+
+/* ==================== eBay-Bestellungen (Entwürfe) ==================== */
+// Der Abruf läuft in GitHub (Pi-Trigger/Zeitplan) und legt Entwürfe in config/ebayEntwuerfe ab.
+// Hier wird nur angezeigt, übernommen und der Status gesetzt — die Rechnung selbst erstellt man wie immer.
+let EBAY_DRAFT=null, EBAY_ORD={};
+function ebaySchonErledigt(o){
+  const u=String(o.user||"").trim().toLowerCase();
+  return DB.rechnungen.some(r=>!istGut(r) && (r.ebayOrder===o.id ||
+    (u && String(r.ref||"").trim().toLowerCase()===u && String(r.datum||"")>=String(o.datum||""))));
+}
+function ebayOffen(){
+  return Object.entries(EBAY_ORD).map(([id,o])=>Object.assign({id},o))
+    .filter(o=>o.status==="neu" && !ebaySchonErledigt(o))
+    .sort((a,b)=>String(b.datum).localeCompare(String(a.datum)));
+}
+function ebayListeUI(){
+  const card=$("#ebayCard"); if(!card) return;
+  const arr=ebayOffen();
+  const hatDaten=Object.keys(EBAY_ORD).length>0;
+  card.style.display = (Store===Cloud && ROLE==="owner" && hatDaten) ? "" : "none";
+  $("#ebayCnt").textContent = arr.length? "("+arr.length+" neu)" : "(keine neuen)";
+  $("#ebayListe").innerHTML = arr.length ? `<table class="data"><tbody>`+arr.map(o=>{
+    const summe=(o.pos||[]).reduce((a,x)=>a+(x.brutto||0),0)+(o.versand||0);
+    const t=(o.pos&&o.pos[0]?o.pos[0].title:"")+((o.pos||[]).length>1?" (+"+((o.pos||[]).length-1)+")":"");
+    return `<tr><td>${esc(dDE(o.datum))}</td><td>${esc(o.name||"")}<div class="muted">${esc(o.user||"")} · ${esc(o.land||"")}</div></td>
+      <td>${esc(t.slice(0,60))}</td><td class="num">${esc(betrag(summe,o.waehrung||"EUR"))}</td>
+      <td style="white-space:nowrap"><button class="btn" data-eb="${esc(o.id)}">Übernehmen</button>
+      <button class="btn quiet" data-ebx="${esc(o.id)}" title="Nicht berechnen">✕</button></td></tr>`;
+  }).join("")+`</tbody></table>` : `<p class="muted" style="margin:6px 0">Keine neuen bezahlten Bestellungen.</p>`;
+  $$("#ebayListe [data-eb]").forEach(b=>b.onclick=()=>ebayUebernehmen(b.dataset.eb));
+  $$("#ebayListe [data-ebx]").forEach(b=>b.onclick=()=>{ if(confirm("Diese Bestellung nicht berechnen (ausblenden)?")) ebayMarkieren(b.dataset.ebx,"verworfen"); });
+}
+async function ebayLaden(){
+  if(typeof Store==="undefined"||Store!==Cloud||!FB||ROLE!=="owner") return;
+  try{
+    const {doc,getDoc}=FB.fs;
+    const s=await getDoc(doc(FB.db,"config","ebayEntwuerfe"));
+    EBAY_ORD = s.exists() ? (s.data().orders||{}) : {};
+  }catch(e){ EBAY_ORD={}; console.warn("eBay-Entwürfe:",e); }
+  ebayListeUI();
+}
+async function ebayMarkieren(id,status,nr){
+  try{
+    if(EBAY_ORD[id]) EBAY_ORD[id]=Object.assign({},EBAY_ORD[id],{status,nr:nr||null});
+    const {doc,setDoc}=FB.fs;
+    await setDoc(doc(FB.db,"config","ebayEntwuerfe"),{orders:{[id]:{status,nr:nr||null}}},{merge:true});
+  }catch(e){ toast("eBay-Status nicht gespeichert: "+(e.message||e)); }
+  ebayListeUI();
+}
+function ebayUebernehmen(id){
+  const o=EBAY_ORD[id]; if(!o) return;
+  if(EDIT_NR!==null){ EDIT_NR=null; editUI(); }
+  formLeeren();
+  $("#n_name").value=o.name||""; $("#n_ref").value=o.user||"";
+  $("#n_str").value=o.str||""; $("#n_plz").value=o.plz||""; $("#n_ort").value=o.ort||""; $("#n_tel").value=o.tel||"";
+  $("#n_land").value=o.land||"DE";
+  $("#n_datum").value=o.datum||heute();
+  $("#n_waehrung").value=o.waehrung||"EUR";
+  $("#n_versand").value=nf.format(o.versand||0);
+  $$('input[name=zahl]').forEach(x=>x.checked=(x.value==="eBay"));
+  $$('input[name=bezahlt]').forEach(x=>x.checked=(x.value==="ja"));
+  $("#nPos tbody").innerHTML="";
+  (o.pos||[]).forEach(pz=>{
+    posRow();
+    const c=$("#nPos tbody").lastElementChild.querySelectorAll("input");
+    c[0].value=pz.qty||1; c[1].value=pz.title||""; c[2].value=pz.sku||""; c[3].value=nf.format(pz.brutto||0);
+  });
+  if(!$$("#nPos tbody tr").length) posRow();
+  taxUI(); statusUI(); waehrungUI(); datumPruefen(); refreshNeu();
+  EBAY_DRAFT=id;
+  window.scrollTo(0,0);
+  toast("eBay-Bestellung geladen — bitte prüfen"+((o.waehrung&&o.waehrung!=="EUR")?" (Währung "+o.waehrung+": Kurs kontrollieren)":""));
+}
+document.addEventListener("click",e=>{ if(e.target&&e.target.id==="ebayRefresh"){ ebayLaden().then(()=>toast("eBay-Bestellungen aktualisiert")); } });
 
 /* ==================== Gutschrift ==================== */
 let G_QUELLE=null;   // die gewählte Ursprungsrechnung
@@ -4776,6 +4858,7 @@ async function starten(){
   fillSet(); renderKunden(); renderListe(); posRow(); taxUI(); uiLaden();
   if(ROLE!=="berater"){ einkInit(); belegInit(); kasseInit(); }
   if(ROLE==="berater") renderBerater();
+  ebayLaden();
   if(ROLE!=="berater" && !DB.set.ustid){
     setTimeout(()=>{
       toast("Erster Start: bitte unter Einstellungen Firma, Bank und Fußzeile eintragen.");
