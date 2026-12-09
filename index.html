@@ -258,7 +258,8 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     <span class="ar">أدخل البيع، اختر طريقة الدفع، واطبع الفاتورة.</span></p>
 
   <div class="card" id="ebayCard" style="display:none"><h3>eBay-Bestellungen <span id="ebayCnt" class="muted"></span>
-    <button class="btn quiet" id="ebayRefresh" style="margin-left:12px;padding:4px 12px;font-size:13px">Aktualisieren</button></h3>
+    <button class="btn quiet" id="ebayRefresh" style="margin-left:12px;padding:4px 12px;font-size:13px">Aktualisieren</button>
+    <button class="btn quiet" id="ebayAlle" style="margin-left:6px;padding:4px 12px;font-size:13px">Alle ausblenden</button></h3>
     <div id="ebayListe"></div>
   </div>
 
@@ -1757,9 +1758,18 @@ $("#nSave").onclick=async()=>{
 // Hier wird nur angezeigt, übernommen und der Status gesetzt — die Rechnung selbst erstellt man wie immer.
 let EBAY_DRAFT=null, EBAY_ORD={};
 function ebaySchonErledigt(o){
-  const u=String(o.user||"").trim().toLowerCase();
-  return DB.rechnungen.some(r=>!istGut(r) && (r.ebayOrder===o.id ||
-    (u && String(r.ref||"").trim().toLowerCase()===u && String(r.datum||"")>=String(o.datum||""))));
+  const u=String(o.user||"").trim().toLowerCase(), nn=norm(o.name||""), plz=String(o.plz||"").replace(/\s/g,"").toLowerCase();
+  const von=new Date((o.datum||"1970-01-01")+"T00:00:00"); von.setDate(von.getDate()-2);
+  const vonIso=von.toISOString().slice(0,10);
+  return DB.rechnungen.some(r=>{
+    if(istGut(r)) return false;
+    if(r.ebayOrder===o.id) return true;
+    if(String(r.datum||"")<vonIso) return false;                       // Rechnung älter als die Bestellung
+    if(u && String(r.ref||"").trim().toLowerCase()===u) return true;   // gleicher eBay-Name
+    if(nn && (norm(r.name||"")===nn || norm(r.firma||"")===nn)) return true;   // gleicher Kunde
+    return !!(plz && String(r.plz||"").replace(/\s/g,"").toLowerCase()===plz && (r.land||"DE")===(o.land||"DE")
+              && nn && norm(r.name||"").split(" ").pop()===nn.split(" ").pop());   // gleiche PLZ + Nachname
+  });
 }
 function ebayOffen(){
   return Object.entries(EBAY_ORD).map(([id,o])=>Object.assign({id},o))
@@ -1824,6 +1834,14 @@ function ebayUebernehmen(id){
   window.scrollTo(0,0);
   toast("eBay-Bestellung geladen — bitte prüfen"+((o.waehrung&&o.waehrung!=="EUR")?" (Währung "+o.waehrung+": Kurs kontrollieren)":""));
 }
+document.addEventListener("click",async e=>{
+  if(e.target&&e.target.id==="ebayAlle"){
+    const arr=ebayOffen(); if(!arr.length) return;
+    if(!confirm(arr.length+" Bestellungen ausblenden (ich habe sie schon berechnet / brauche keine Rechnung)?")) return;
+    for(const o of arr) await ebayMarkieren(o.id,"verworfen");
+    toast(arr.length+" ausgeblendet");
+  }
+});
 document.addEventListener("click",e=>{ if(e.target&&e.target.id==="ebayRefresh"){ ebayLaden().then(()=>toast("eBay-Bestellungen aktualisiert")); } });
 
 /* ==================== Gutschrift ==================== */
