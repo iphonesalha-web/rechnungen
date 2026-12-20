@@ -4909,6 +4909,7 @@ window.SALHA_EXPORT={
       name:e.name||"",storno:(e.summe||0)<0,hash:EXP_HASH(e)}));
     return aus;
   },
+  roh(art,nr){ const q=art==='einkauf'?DB.einkauf.find(x=>x.nr===nr):DB.rechnungen.find(x=>x.nr===nr&&!x.typ); return q?JSON.stringify(q):''; },
   html(art,nr,prefix,hash){
     if(art==="einkauf"){ const e=DB.einkauf.find(x=>x.nr===nr&&(!hash||EXP_HASH(x)===hash)); return e?einkaufBogen(e):""; }
     const r=DB.rechnungen.find(x=>x.nr===nr&&(x.prefix||"")===(prefix||"")&&(istGut(x)?"gutschrift":"rechnung")===art&&(!hash||EXP_HASH(x)===hash));
