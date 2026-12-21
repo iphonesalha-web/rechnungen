@@ -244,7 +244,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
   <div style="max-width:1180px;margin:0 auto">
     <b>Daten konnten nicht geladen werden.</b> Möglicherweise war die Seite im Hintergrund
     (z. B. beim Wechsel zu einer anderen App), als die Verbindung unterbrochen wurde.
-    <span class="ar">فشل تحميل البيانات — غالبًا لأن الصفحة كانت بالخلفية وقت الانقطاع.</span>
+
     <button class="btn" id="ladeErneut" style="margin-left:14px;padding:6px 16px;font-size:14px">Erneut laden</button>
   </div>
 </div>
@@ -255,7 +255,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
 <section class="view" id="v-neu">
   <h2>Neue Rechnung</h2>
   <p class="sub">Verkauf erfassen, Zahlungsart wählen, Rechnung drucken.
-    <span class="ar">أدخل البيع، اختر طريقة الدفع، واطبع الفاتورة.</span></p>
+</p>
 
   <div class="card" id="ebayCard" style="display:none"><h3>eBay-Bestellungen <span id="ebayCnt" class="muted"></span>
     <button class="btn quiet" id="ebayRefresh" style="margin-left:12px;padding:4px 12px;font-size:13px">Aktualisieren</button>
@@ -283,7 +283,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     <div class="note" id="kursHinweis" style="display:none">Für die Buchhaltung wird der EUR-Betrag
       gespeichert. Umsatzsteuer muss laut § 14 UStG zusätzlich in Euro angegeben werden — das erledigt
       die Rechnung automatisch. Kurs vom Zahlungstag verwenden und Nachweis aufbewahren.
-      <span class="ar">المحاسبة تُحفظ باليورو. سعر الصرف: استعمل سعر يوم الدفع واحفظ الإثبات.</span></div>
+</div>
   </div>
 
   <div class="card"><h3>Zahlungsstatus</h3>
@@ -310,7 +310,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     <label style="margin-bottom:16px"><span>Adresse einfügen</span>
       <textarea id="n_paste" rows="4" placeholder="Adresse aus eBay hier einfügen (Strg + V) — Name, Straße, PLZ, Ort, Land und Telefon werden automatisch verteilt."></textarea>
       <span class="hint">In eBay: Bestellung öffnen → Symbol neben „Lieferadresse“ → Vollständige Adresse in Zwischenablage kopieren.
-        <span class="ar">في eBay اضغط الأيقونة جنب Lieferadresse لنسخ العنوان، ثم الصقه هنا.</span></span></label>
+</span></label>
     <div class="grid g2">
       <label><span>Name</span><input id="n_name" placeholder="Michael Bauer" list="kundenNamen" autocomplete="off"><datalist id="kundenNamen"></datalist></label>
       <label><span>Firma (optional)</span><input id="n_firma" placeholder="z. B. Kfz-Angermeier GmbH & Co. KG"></label>
@@ -351,7 +351,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     </div>
     <div class="note" id="taxWarn" style="display:none">Manuelle Einstellung — die automatische Prüfung nach Land
       und USt-IdNr. ist für diese Rechnung ausgeschaltet. Der Hinweis erscheint über der Positionstabelle.
-      <span class="ar">إعداد يدوي — الفحص التلقائي معطّل لهذه الفاتورة فقط.</span></div>
+</div>
   </div>
 
   <div class="card"><h3>Positionen</h3>
@@ -383,7 +383,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
 <section class="view" id="v-gutschrift">
   <h2>Gutschrift</h2>
   <p class="sub">Rückerstattung an einen Kunden — z. B. bei Rückgabe eines Teils.
-    <span class="ar">إشعار دائن للزبون عند إرجاع قطعة واسترداد المبلغ.</span></p>
+</p>
 
   <div class="note" id="editGutBanner" style="display:none;border-color:var(--blau);background:#F2F5FD">
     <b id="editGutText"></b>
@@ -409,7 +409,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     <div id="g_manuellBox" style="display:none">
       <p class="hint" style="margin:0 0 14px">Für Rechnungen, die vor diesem System ausgestellt wurden —
         z. B. wenn ein Kunde ein Teil nach Monaten zurückgibt.
-        <span class="ar">للفواتير القديمة اللي صدرت قبل النظام، مثلًا زبون رجّع قطعة بعد شهرين.</span></p>
+</p>
       <div class="grid g3">
         <label><span>Rechnungsnummer</span><input id="gm_nr" class="num" placeholder="9958"></label>
         <label><span>Rechnungsdatum</span><input id="gm_datum" type="date"></label>
@@ -445,7 +445,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     </div>
     <div class="note blue" style="margin-bottom:0">Der Bezug zur Rechnung ist Pflicht (§ 14 UStG) und wird
       auf der Gutschrift gedruckt. Steuersatz und Steuerfall werden aus der Rechnung übernommen.
-      <span class="ar">الإشارة لرقم الفاتورة الأصلية إلزامية، والحالة الضريبية تُؤخذ منها تلقائيًا.</span></div>
+</div>
     <div id="g_info" style="margin-top:12px"></div>
   </div>
 
@@ -467,7 +467,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     </div>
     <div class="hint" style="margin-top:6px">Ersetzt die Positionen oben durch eine einzige Zeile mit diesem Betrag
       (z. B. 150 € von 700 €). Zurück zu allen Positionen: „Positionen übernehmen“.
-      <span class="ar">لاسترجاع مبلغ معيّن فقط (مثلًا 150€ من 700€) بدل ثمن القطعة كاملًا.</span></div>
+</div>
     <div class="row spread" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
       <span class="hint" id="gSum">—</span>
       <button class="btn" id="gSave">Gutschrift erstellen</button>
@@ -491,7 +491,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
 <section class="view" id="v-einkauf">
   <h2>Einkauf</h2>
   <p class="sub">Einkaufsbeleg für angekaufte Teile — Grundlage für die Differenzbesteuerung.
-    <span class="ar">مستند شراء القطع — أساس ضريبة الهامش §25a.</span></p>
+</p>
 
   <div class="card"><h3>Verkäufer</h3>
     <label style="margin-bottom:16px"><span>Adresse einfügen</span>
@@ -519,7 +519,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     </div>
     <div class="note" id="e_hinweis25a">Ankauf von einer Privatperson ohne Umsatzsteuerausweis — Voraussetzung
       für die Differenzbesteuerung nach § 25a UStG beim späteren Verkauf. Beleg gut aufbewahren.
-      <span class="ar">شراء من شخص خاص بدون ضريبة — هو شرط تطبيق §25a عند البيع لاحقًا. احفظ المستند.</span></div>
+</div>
   </div>
 
   <div class="card"><h3>Positionen</h3>
@@ -557,7 +557,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
       <th>Monat</th><th class="r">Einkaufsbelege</th><th class="r">Lieferantenbelege</th><th class="r">Gesamt</th>
     </tr></thead><tbody></tbody></table>
     <p class="hint" style="margin-top:10px">Einkaufsbelege = selbst erstellte Belege (Privatankauf). Lieferantenbelege = unter „Belege“ hochgeladene Rechnungen.
-      <span class="ar">المجموع = فواتير الشراء + الفواتير المرفوعة من تبويب Belege.</span></p>
+</p>
   </div>
   <div class="card" style="padding:6px 20px 14px;overflow-x:auto">
     <h3 style="margin:16px 0">Belege</h3>
@@ -579,7 +579,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
   <h2>Belege</h2>
   <p class="sub">Eingangsrechnungen, die Lieferanten dir per E-Mail geschickt haben — hier ablegen,
     damit die Steuerberatung sie über den Link sieht.
-    <span class="ar">فواتير الموردين اللي وصلتك بالإيميل — ارفعها هون ليشوفها المحاسب من نفس الرابط.</span></p>
+</p>
 
   <div class="card"><h3>Beleg hochladen</h3>
     <div class="grid g2">
@@ -597,14 +597,14 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
         <input type="file" id="bl_kamera" accept="image/*" capture="environment">
         <span class="hint">Am Handy öffnet sich die Kamera. Das Blatt wird automatisch ausgeschnitten,
           gerade gerichtet und ausgelesen.
-          <span class="ar">عالموبايل بتفتح الكاميرا، والورقة بتنقص وتتعدل وتنقرا تلقائيًا.</span></span></label>
+</span></label>
     </div>
     <p class="hint" id="bl_dateiInfo" style="margin-top:6px"></p>
     <p class="hint" id="bl_kiInfo" style="margin-top:4px"></p>
     <div class="note" style="margin-top:14px">Die Datei wird direkt in der Datenbank gespeichert —
       keine zusätzliche Anmeldung nötig. Maximale Dateigröße ca. 700 KB (ein normales PDF per E-Mail
       passt fast immer). Bei größeren Dateien: Foto verkleinern oder als PDF neu exportieren.
-      <span class="ar">حد الحجم حوالي 700 كيلوبايت — أغلب فواتير الإيميل العادية أصغر من هيك.</span></div>
+</div>
     <div class="row" style="margin-top:16px"><button class="btn" id="blSave">Beleg speichern</button>
       <button class="btn quiet" id="blKi" disabled>🤖 Erneut auslesen</button></div>
   </div>
@@ -628,12 +628,12 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
   <h2>Kasse</h2>
   <p class="sub">Kassenbuch — jede Bargeldbewegung in zeitlicher Reihenfolge mit laufendem Bestand.
     Rechnungen und Einkäufe mit <b>Barzahlung</b> erscheinen automatisch.
-    <span class="ar">دفتر الصندوق — الفواتير والمشتريات النقدية بتدخل تلقائيًا، والباقي بتضيفه يدويًا.</span></p>
+</p>
 
   <div class="card"><h3>Bargeldbewegung erfassen</h3>
     <p class="hint" style="margin-top:-8px">Nur für Bargeld <b>außerhalb</b> von Rechnungen und Einkäufen —
       z. B. Tanken, Werkzeug, Privatentnahme oder Einzahlung auf die Bank.
-      <span class="ar">للحركات النقدية خارج الفواتير: بنزين، أدوات، سحب شخصي، إيداع بالبنك.</span></p>
+</p>
     <div class="pay" id="k_richtung">
       <label><input type="radio" name="krichtung" value="aus" checked><span>Ausgabe −</span></label>
       <label><input type="radio" name="krichtung" value="ein"><span>Einnahme +</span></label>
@@ -660,7 +660,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
         <input type="file" id="k_foto" accept="image/*" capture="environment">
         <span class="hint" id="k_fotoInfo">Am Handy öffnet sich direkt die Kamera. Das Bild wird
           automatisch verkleinert.
-          <span class="ar">عالموبايل بتفتح الكاميرا مباشرة، والصورة بتنضغط تلقائيًا.</span></span></label>
+</span></label>
       <img id="k_fotoVorschau" alt="" style="display:none;max-height:110px;width:auto;
         border:1px solid var(--line);border-radius:2px;padding:3px;background:#fff">
     </div>
@@ -693,7 +693,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
 <section class="view" id="v-liste">
   <h2>Rechnungen</h2>
   <p class="sub">Alle ausgestellten Rechnungen. Nummern bleiben dauerhaft vergeben.
-    <span class="ar">كل الفواتير الصادرة — الأرقام محجوزة نهائيًا.</span></p>
+</p>
   <div class="row" style="margin-bottom:14px">
     <input id="q" placeholder="Suchen: Nummer, Name, Referenz" style="max-width:300px">
     <select id="fMonat" style="max-width:190px"></select>
@@ -716,7 +716,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
 <section class="view" id="v-monat">
   <h2>Monatsabschluss</h2>
   <p class="sub">Übersicht für die Steuerberatung — Summen je Steuerfall und Zahlungsart.
-    <span class="ar">ملخّص الشهر للمحاسب: المجاميع حسب الحالة الضريبية وطريقة الدفع.</span></p>
+</p>
   <div class="row" style="margin-bottom:18px">
     <label style="max-width:220px"><span>Monat</span><select id="mMonat"></select></label>
     <div style="align-self:flex-end" class="row">
@@ -735,21 +735,21 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
       <th class="r">Brutto</th></tr></thead><tbody></tbody></table></div>
   <div class="card"><h3>Offene Rechnungen</h3>
     <p class="hint" style="margin-top:-8px">Alle noch nicht bezahlten Rechnungen — unabhängig vom Monat.
-      <span class="ar">كل الفواتير غير المدفوعة، من كل الشهور.</span></p>
+</p>
     <table class="data" id="mOffen"><thead><tr><th style="width:74px">Nr.</th><th style="width:86px">Datum</th>
       <th>Kunde</th><th style="width:96px">Fällig</th><th style="width:90px">Status</th>
       <th class="r" style="width:100px">Betrag</th></tr></thead><tbody></tbody></table></div>
   <div class="card"><h3>Zahlungsgebühren</h3>
     <p class="hint" style="margin-top:-8px">Differenz zwischen Rechnungsbetrag und tatsächlich
       erhaltenem Betrag — z. B. PayPal- oder eBay-Gebühren. Die Rechnung bleibt davon unberührt.
-      <span class="ar">الفرق بين مبلغ الفاتورة والمبلغ المستلم فعليًا — الفاتورة نفسها ما بتتأثر.</span></p>
+</p>
     <table class="data" id="mGeb"><thead><tr><th style="width:74px">Nr.</th><th style="width:86px">Datum</th>
       <th>Kunde</th><th class="r" style="width:96px">Rechnung</th><th class="r" style="width:96px">Erhalten</th>
       <th class="r" style="width:90px">Gebühr</th></tr></thead><tbody></tbody></table></div>
   <div class="card"><h3>Wareneinkauf im Monat</h3>
     <p class="hint" style="margin-top:-8px">Getrennt vom Umsatz — Einkäufe gehören nicht ins
       Rechnungsausgangsbuch.
-      <span class="ar">منفصل عن المبيعات — المشتريات ما بتدخل بدفتر المبيعات.</span></p>
+</p>
     <table class="data" id="mEink"><thead><tr><th>Herkunft</th><th class="r">Belege</th>
       <th class="r">Summe</th></tr></thead><tbody></tbody></table></div>
 </section>
@@ -758,7 +758,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
 <section class="view" id="v-kunden">
   <h2>Firmenkunden</h2>
   <p class="sub">USt-IdNr. je Referenz. Passt eine Rechnung, wird Reverse Charge automatisch angewandt.
-    <span class="ar">الأرقام الضريبية لعملاء الشركات — تُطبَّق تلقائيًا.</span></p>
+</p>
   <div class="note">Prüfe jede USt-IdNr. im VIES-Portal der EU und bewahre den Nachweis auf.
     Bei einer ungültigen Nummer schuldest du die Steuer selbst.</div>
   <div class="card"><div class="grid g3">
@@ -789,15 +789,15 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
       <label><span>Kassenbuch beginnt am</span><input id="s_kassestartdatum" type="date"></label>
       <label><span>&nbsp;</span><span class="hint" style="display:block;padding-top:10px">Bargeld, das an
         diesem Tag tatsächlich in der Kasse lag.
-        <span class="ar">الكاش الموجود فعليًا بالدرج بهذا اليوم.</span></span></label>
+</span></label>
     </div>
     <div class="note">Muss lückenlos an deine letzte Rechnung anschließen.
-      <span class="ar">لازم يكمل بدون فجوات من آخر فاتورة.</span></div>
+</div>
   </div>
   <div class="card"><h3>KI-Belegerkennung</h3>
     <p class="hint" style="margin-top:0">Lieferantenrechnungen unter „Belege“ werden automatisch ausgelesen
       (Lieferant, Datum, Netto/MwSt/Brutto). Der Schlüssel wird <b>nur auf diesem Gerät</b> gespeichert — nicht in der Datenbank.
-      <span class="ar">المفتاح بينحفظ على هالجهاز بس.</span></p>
+</p>
     <div class="grid g2">
       <label><span>Anbieter</span><select id="s_kianbieter">
         <option value="gemini">Google Gemini — kostenlos</option>
@@ -831,7 +831,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
       <input type="file" id="s_logo" accept="image/png,image/jpeg,image/webp">
       <span class="hint">PNG, JPG oder WEBP. Bilder vom iPhone (HEIC) kann der Browser nicht anzeigen —
         vorher in JPG umwandeln.
-        <span class="ar">صيغ مقبولة: PNG أو JPG أو WEBP. صور الآيفون HEIC ما بتشتغل.</span></span></label>
+</span></label>
     <div class="row" style="margin-top:12px">
       <button class="btn quiet" id="s_logo_reset">Standard-Logo wiederherstellen</button>
       <img id="logoVorschau" alt="" style="height:44px;width:auto;border:1px solid var(--line);
@@ -849,14 +849,14 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     </div>
     <p class="hint">Bei Kleinunternehmern verlangt § 14 Abs. 4 Nr. 8 UStG den Grund der Steuerbefreiung
       auf der Rechnung. Mit &bdquo;Nein&ldquo; bleibt der Satz weg — bitte mit der Steuerberatung abstimmen.
-      <span class="ar">القانون بيطلب سبب الإعفاء على الفاتورة. مع &laquo;Nein&raquo; بينشال السطر — تأكد من محاسبك.</span></p>
+</p>
   </div>
   <div class="card"><h3>Fußzeile</h3>
     <div class="grid g2">
       <label><span>Zeile 1</span><input id="f1"></label>
     </div>
     <p class="hint">Die Garantiezeile (6 oder 12 Monate) wird jetzt bei jeder Rechnung einzeln gewählt.
-      <span class="ar">سطر الضمان صار يُختار لكل فاتورة على حدة من صفحة Neue Rechnung.</span></p>
+</p>
     <label style="margin-top:14px"><span>Zeile 3 (rot)</span><input id="f3"></label>
     <label style="margin-top:14px"><span>Kleingedrucktes (je Zeile eine)</span><textarea id="f4" rows="3"></textarea></label>
     <label style="margin-top:14px"><span>Schlusszeile</span><input id="f5"></label>
@@ -865,7 +865,7 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
     <p class="hint" style="margin-top:0">Setzt auf allen bestehenden <b>Rechnungen ohne MwSt.</b> den Hinweis der Steuerberatung
       („Die Lieferung unterliegt der Differenzbesteuerung nach § 25a UStG …“). Rechnungen mit MwSt., Ausfuhr- und Reverse-Charge-Rechnungen,
       Gutschriften und Einkaufsbelege bleiben unverändert. Jede Änderung wird im Verlauf der Rechnung festgehalten.
-      <span class="ar">يضيف نص § 25a على كل الفواتير القديمة بدون ضريبة. فواتير الضريبة والتصدير والـ Gutschrift وفواتير الشراء ما بتتغيّر.</span></p>
+</p>
     <div class="row"><button class="btn ghost" id="diffAlle">Hinweis § 25a auf alle Rechnungen ohne MwSt. anwenden</button></div>
     <p class="hint" id="diffAlleInfo"></p>
   </div>
@@ -927,23 +927,23 @@ table.data tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bott
 <!-- ===== HILFE ===== -->
 <section class="view" id="v-hilfe">
   <h2>Hilfe</h2>
-  <div class="card ar">
-    <p><b>الفواتير:</b> افتح <b>Neue Rechnung</b>، اختر طريقة الدفع، أدخل بيانات المشتري والقطع، واضغط
-      <b>Rechnung erstellen</b> — تنفتح نافذة الطباعة، اختر «Als PDF speichern».</p>
-    <p><b>آخر الشهر:</b> افتح <b>Monatsabschluss</b>، اختر الشهر، واضغط <b>Journal drucken</b>.
-      هذا هو دفتر المبيعات (Rechnungsausgangsbuch) اللي بده ياه المحاسب.</p>
-    <p><b>المحاسب:</b> يفتح نفس الرابط بحسابه الخاص ويشوف الأشهر والمجاميع مباشرة — بدون ما ترسل شي.
-      حسابه للقراءة فقط، ما بيقدر يعدّل أو يحذف.</p>
+  <div class="card">
+    <p><b>Rechnungen:</b> <b>Neue Rechnung</b> öffnen, Zahlungsart wählen, Käuferdaten und Positionen eingeben und auf
+      <b>Rechnung erstellen</b> klicken — das Druckfenster öffnet sich, dort „Als PDF speichern“ wählen.</p>
+    <p><b>Monatsende:</b> <b>Monatsabschluss</b> öffnen, Monat wählen und auf <b>Journal drucken</b> klicken.
+      Das ist das Rechnungsausgangsbuch für den Steuerberater.</p>
+    <p><b>Steuerberater:</b> öffnet denselben Link mit seinem eigenen Zugang und sieht Monate und Summen direkt.
+      Sein Zugang ist schreibgeschützt (kein Ändern oder Löschen).</p>
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <p><b>الحالات الضريبية:</b></p>
-    <p><b>Inland</b> — ألمانيا: 19% MwSt.</p>
-    <p><b>Reverse Charge</b> — شركة أوروبية برقم ضريبي مسجّل في Kunden: صفر، والمشتري يحاسب.</p>
-    <p><b>OSS</b> — مستهلك أوروبي عادي: نسبة بلد الوجهة.</p>
-    <p><b>Ausfuhr</b> — خارج الاتحاد: معفى كتصدير.</p>
+    <p><b>Steuerfälle:</b></p>
+    <p><b>Inland</b> — Deutschland: 19 % MwSt.</p>
+    <p><b>Reverse Charge</b> — EU-Unternehmen mit gültiger USt-IdNr. (unter Kunden): 0 %, der Käufer schuldet die Steuer.</p>
+    <p><b>OSS</b> — EU-Privatkunde: Steuersatz des Bestimmungslandes.</p>
+    <p><b>Ausfuhr</b> — Drittland: steuerfreie Ausfuhr.</p>
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <p><b>ملاحظات:</b> الأسعار المُدخَلة شاملة الضريبة، والنظام يفكّها ليطلع الصافي.</p>
-    <p>القانون الألماني يلزمك بحفظ الفواتير 10 سنوات (§ 14b UStG).</p>
-    <p>راجع الإعدادات مع محاسبك قبل الاعتماد الرسمي، خصوصًا OSS والتصدير.</p>
+    <p><b>Hinweise:</b> Eingegebene Preise sind Bruttopreise; das System rechnet den Nettobetrag heraus.</p>
+    <p>Rechnungen müssen in Deutschland 10 Jahre aufbewahrt werden (§ 14b UStG).</p>
+    <p>Einstellungen vor der offiziellen Nutzung mit dem Steuerberater abstimmen, besonders OSS und Ausfuhr.</p>
   </div>
 </section>
 
@@ -2254,7 +2254,7 @@ function einkNameGeaendert(){
   einkQuelleUI();
   E_AUTO.quelle=einkQuelle(); E_AUTO.satz=$("#e_satz").value;
   $("#e_nameInfo").innerHTML="↺ Daten vom letzten Einkauf (Nr. "+esc(String(e.nr))+", "+esc(dDE(e.datum))+") übernommen — bitte prüfen. "+
-    "<span class='ar'>تم ملء البيانات من آخر شراء — راجعها.</span>";
+    "";
   $("#e_nameInfo").style.color="var(--gruen)";
 }
 $("#e_name").addEventListener("input",einkNameGeaendert);
@@ -2718,7 +2718,7 @@ function renderBelegeBerater(){
 
 
 /* ==================== Dokument-Scan: Blatt finden, entzerren, gerade richten ====================
-   (gleicher Code wie in der App „صالحة سكان“) */
+   (gleicher Code wie in der Scan-App) */
 function detectDocumentCorners(src) {
     const MAXD = 360;
     const s = Math.min(1, MAXD / Math.max(src.width, src.height));
@@ -3126,10 +3126,10 @@ const KI_ANBIETER="salha_ki_anbieter";
 const KI_CFG={
   claude:{key:"salha_ki_key", model:"salha_ki_model", placeholder:"sk-ant-…",
     modelle:[["claude-sonnet-5-5","Sonnet 5.5 — genau (empfohlen)"],["claude-haiku-5-5","Haiku 5.5 — günstiger"]],
-    hilfe:"Schlüssel: console.anthropic.com → API Keys. Dort ein monatliches Ausgabenlimit setzen. <span class='ar'>المفتاح من console.anthropic.com — حط حد شهري للمصاريف.</span>"},
+    hilfe:"Schlüssel: console.anthropic.com → API Keys. Dort ein monatliches Ausgabenlimit setzen."},
   gemini:{key:"salha_gem_key", model:"salha_gem_model", placeholder:"AIza…",
     modelle:[["gemini-3.8-flash","Gemini 3.8 Flash — genau (empfohlen)"],["gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite — schneller"]],
-    hilfe:"Kostenloser Schlüssel: aistudio.google.com → „Get API key“ (mit Google-Konto anmelden). Hinweis: Im kostenlosen Tarif darf Google die Inhalte zur Verbesserung seiner Produkte nutzen. <span class='ar'>المفتاح المجاني من aistudio.google.com ← Get API key. ملاحظة: بالخطة المجانية Google ممكن تستعمل المحتوى لتحسين منتجاتها.</span>"}
+    hilfe:"Kostenloser Schlüssel: aistudio.google.com → „Get API key“ (mit Google-Konto anmelden). Hinweis: Im kostenlosen Tarif darf Google die Inhalte zur Verbesserung seiner Produkte nutzen."}
 };
 const lsGet=(k,d)=>{ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } };
 const lsSet=(k,v)=>{ try{ if(v) localStorage.setItem(k,v); else localStorage.removeItem(k); }catch(e){ toast("Speichern fehlgeschlagen"); } };
@@ -3254,7 +3254,7 @@ async function belegKI(dataUrl){
   try{ return kiNormal(await belegKIGemini(dataUrl,erst,45000)); }
   catch(e){
     if(!e.nochmal) throw e;
-    blKiStatus("🤖 Erster Versuch zu langsam — zweiter Versuch mit schnellerem Modell … <span class='ar'>المحاولة الأولى بطيئة — محاولة ثانية بنموذج أسرع…</span>","var(--blau)");
+    blKiStatus("🤖 Erster Versuch zu langsam — zweiter Versuch mit schnellerem Modell …","var(--blau)");
     return kiNormal(await belegKIGemini(dataUrl,erst===lite?erst:lite,45000));
   }
 }
@@ -3271,8 +3271,8 @@ async function blAuslesen(dataUrl){
   $("#blKi").disabled=!dataUrl;
   if(!dataUrl) return blKiStatus("");
   if(!kiKey()) return blKiStatus("🤖 Automatisches Auslesen: KI-Schlüssel unter <b>Einstellungen</b> eintragen. "+
-    "<span class='ar'>للقراءة التلقائية أدخل مفتاح الذكاء الاصطناعي في الإعدادات.</span>");
-  blKiStatus("🤖 Beleg wird gelesen … <span class='ar'>جاري قراءة الفاتورة…</span>","var(--blau)");
+    "");
+  blKiStatus("🤖 Beleg wird gelesen …","var(--blau)");
   $("#blKi").disabled=true; $("#blSave").disabled=true;
   try{
     const r=await belegKI(dataUrl);
@@ -3295,7 +3295,7 @@ async function blAuslesen(dataUrl){
     blKiStatus(warn.length
       ? "⚠️ Ausgelesen, aber bitte genau prüfen: "+warn.join(" · ")
       : "✅ Automatisch ausgelesen"+(pos?" ("+pos+" Positionen)":"")+" — gelb markierte Felder kurz prüfen. "+
-        "<span class='ar'>تمت القراءة — راجع الحقول الصفراء.</span>",
+        "",
       warn.length?"var(--rot)":"var(--gruen)");
   }catch(e){
     if(BL_KI_QUELLE===dataUrl) blKiStatus("❌ "+esc(e.message||String(e))+" — Felder bitte von Hand ausfüllen.","var(--rot)");
@@ -3519,12 +3519,12 @@ function renderKasse(){
         <b>Der Kassenbestand ist negativ (ab ${dDE(minusAb)}).</b> Das kann in der Realität nicht
         vorkommen — es fehlt eine Einnahme oder der Anfangsbestand ist zu niedrig.
         Bitte prüfen, bevor du das Kassenbuch abgibst.
-        <span class="ar">الرصيد سالب — مستحيل واقعيًا. غالبًا ناقص إيداع أو الرصيد الافتتاحي قليل.</span>
+
       </div>`
     : (!DB.set.kasseStartDatum
         ? `<div class="note">Kein Startdatum gesetzt — trage unter <b>Einstellungen</b> den
            Anfangsbestand und das Startdatum ein, damit das Kassenbuch vollständig ist.
-           <span class="ar">حدّد الرصيد الافتتاحي وتاريخ البداية من الإعدادات.</span></div>`
+</div>`
         : "");
 
   $$("#kTabelle button[data-kdel]").forEach(b=>b.onclick=()=>kasseLoeschen(b.dataset.kdel));
@@ -4958,7 +4958,7 @@ window.SALHA_EXPORT={
         <b>Keine Verbindung zu Firebase.</b> Die App läuft nur lokal in diesem Browser —
         Rechnungen werden <b>nicht</b> online gespeichert und die Steuerberatung sieht sie nicht.
         Bitte Internetverbindung prüfen und die Seite neu laden.
-        <span class="ar">لا يوجد اتصال بـ Firebase. لا تصدر فواتير حقيقية الآن — تحقق من الإنترنت وأعد تحميل الصفحة.</span>
+
       </div>`);
     await starten();
   }
